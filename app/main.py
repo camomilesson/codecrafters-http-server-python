@@ -9,11 +9,13 @@ def main():
 
     path = data.split(b'\r\n')[0].split(b' ')[1]
 
-    if path.split(b'/')[1] != b'echo':
-        response = b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"
-    else:
+    if path.split(b'/')[1] == b'echo':
         string = data.split(b'\r\n')[0].split(b' ')[1].split(b'/')[-1]
         response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(string)).encode() + b"\r\n\r\n" + string
+    elif path == b'/':
+        response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 0\r\n\r\n"
+    else:
+        response = b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"
 
     conn.sendall(response)
 
