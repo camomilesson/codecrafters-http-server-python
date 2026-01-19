@@ -7,7 +7,7 @@ def main():
 
     data = conn.recv(1024)
     line1 = data.split(b"\r\n")[1]
-    method, path, version = line1.split(b" ")
+    path = line1.split(b" ")[1]
     
     if path == b'localhost:4221':
         response = b"HTTP/1.1 200 OK\r\n\r\n"
