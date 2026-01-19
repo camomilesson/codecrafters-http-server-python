@@ -7,10 +7,13 @@ def main():
     data = conn.recv(1024)
     print(data)
 
+    path = data.split(b'\r\n')[0].split(b' ')[1]
 
-    string = data.split(b'\r\n')[0].split(b' ')[1].split(b'/')[-1]
-
-    response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(string)).encode() + b"\r\n\r\n" + string
+    if path.split(b'/')[1] != b'echo':
+        response = b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"
+    else:
+        string = data.split(b'\r\n')[0].split(b' ')[1].split(b'/')[-1]
+        response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(string)).encode() + b"\r\n\r\n" + string
 
     conn.sendall(response)
 
