@@ -5,7 +5,6 @@ def main():
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
     conn, _ = server_socket.accept()
     data = conn.recv(1024)
-    print(data)
 
     path = data.split(b'\r\n')[0].split(b' ')[1]
 
