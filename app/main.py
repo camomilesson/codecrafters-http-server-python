@@ -7,10 +7,10 @@ def main():
 
     data = conn.recv(1024)
     print(data)
-    line1 = data.split(b"\r\n")[1]
-    path = line1.split(b" ")[1]
+    line0 = data.split(b"\r\n")[0]
+    path = line0.split(b" ")[1]
     
-    if path == b'localhost:4221':
+    if path == b'/':
         response = b"HTTP/1.1 200 OK\r\n\r\n"
     else:
         response = b"HTTP/1.1 404 Not Found\r\n\r\n"
