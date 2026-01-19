@@ -6,6 +6,7 @@ def main():
     conn, _ = server_socket.accept()
 
     data = conn.recv(1024)
+    print(data)
     line1 = data.split(b"\r\n")[1]
     path = line1.split(b" ")[1]
     
