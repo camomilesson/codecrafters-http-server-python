@@ -4,15 +4,11 @@ import socket  # noqa: F401
 def main():
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
     conn, _ = server_socket.accept()
-
     data = conn.recv(1024)
-    line0 = data.split(b"\r\n")[0]
-    path = line0.split(b" ")[1]
-    
-    if path == b'/':
-        response = b"HTTP/1.1 200 OK\r\n\r\n"
-    else:
-        response = b"HTTP/1.1 404 Not Found\r\n\r\n"
+
+    string = data.split(b'\r\n')[0].split(b' ')[1].split(b'/')[-1]
+
+    response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(string)).encode() + b"\r\n\r\n" + string
 
     conn.sendall(response)
 
