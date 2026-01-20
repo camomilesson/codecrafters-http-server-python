@@ -12,6 +12,9 @@ def main():
     if path == b'/user-agent':
         user_agent = data.split(b'\r\n')[2].split(b': ')[1]
         response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(user_agent)).encode() + b"\r\n\r\n" + user_agent
+    elif path.startswith(b'/echo'):
+        content = path[6:]  # Skip '/echo/'
+        response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(content)).encode() + b"\r\n\r\n" + content
     elif path == b'/':
         response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 0\r\n\r\n"
     else:
