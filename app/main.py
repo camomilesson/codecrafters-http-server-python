@@ -8,7 +8,15 @@ def handle_client(conn):
 
         path = data.split(b'\r\n')[0].split(b' ')[1]
 
-        if path == b'/user-agent':
+        if path.startswith(b'/files/'):
+            filename = path[7:]  # Skip '/files/'
+            try:
+                with open(filename.decode(), 'rb') as f:
+                    file_content = f.read()
+                response = b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + str(len(file_content)).encode() + b"\r\n\r\n" + file_content
+            except FileNotFoundError:
+                response = b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"
+        elif path == b'/user-agent':
             user_agent = data.split(b'\r\n')[2].split(b': ')[1]
             response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(user_agent)).encode() + b"\r\n\r\n" + user_agent
         elif path.startswith(b'/echo'):
