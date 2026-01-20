@@ -9,9 +9,8 @@ def handle_client(conn):
         path = data.split(b'\r\n')[0].split(b' ')[1]
 
         if path.startswith(b'/files/'):
-            filename = path[7:]  # Skip '/files/'
             try:
-                with open(filename.decode(), 'rb') as f:
+                with open(path.decode(), 'rb') as f:
                     file_content = f.read()
                 response = b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + str(len(file_content)).encode() + b"\r\n\r\n" + file_content
             except FileNotFoundError:
