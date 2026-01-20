@@ -6,12 +6,17 @@ import os
 def handle_client(conn, base_dir):
     try:
         data = conn.recv(1024)
+
         if not data:
             return
+        
         print(data)
 
+        method = data.split(b" ")[0]
         request_line = data.split(b"\r\n", 1)[0]
         path = request_line.split(b" ")[1]
+
+        headers = parse_headers(data)
         
         if path == b'/':
             response = b"HTTP/1.1 200 OK\r\n\r\n"
@@ -26,12 +31,7 @@ def handle_client(conn, base_dir):
             )
 
         elif path == b'/user-agent':
-            user_agent = b""
-            for line in data.split(b"\r\n"):
-                if line.startswith(b"User-Agent:"):
-                    user_agent = line.split(b": ", 1)[1]
-                    break
-
+            user_agent = headers.get(b"User-Agent", b"")
             response = (
                 b"HTTP/1.1 200 OK\r\n"
                 b"Content-Type: text/plain\r\n"
@@ -43,31 +43,51 @@ def handle_client(conn, base_dir):
             filename = path[7:].decode()  # Skip '/files/'
             file_path = os.path.join(base_dir, filename)
 
-            try:
-                with open(file_path, 'rb') as f:
-                    file_content = f.read()
+            if method != b'GET':
+                try:
+                    with open(file_path, 'rb') as f:
+                        file_content = f.read()
 
-                response = (
-                    b"HTTP/1.1 200 OK\r\n"
-                    b"Content-Type: application/octet-stream\r\n"
-                    b"Content-Length: " + str(len(file_content)).encode() + b"\r\n\r\n"
-                    + file_content
-                )
-            except FileNotFoundError:
-                response = b"HTTP/1.1 404 Not Found\r\n\r\n"
+                    response = (
+                        b"HTTP/1.1 200 OK\r\n"
+                        b"Content-Type: application/octet-stream\r\n"
+                        b"Content-Length: " + str(len(file_content)).encode() + b"\r\n\r\n"
+                        + file_content
+                    )
+                except FileNotFoundError:
+                    response = b"HTTP/1.1 404 Not Found\r\n\r\n"
+
+            elif method == b'POST':
+                with open(file_path, 'wb') as f:
+                    body = data.split(b"\r\n\r\n", 1)[1]
+                    f.write(body)
+                
+                response = b'HTTP/1.1 201 Created\r\n\r\n'
+
+            else:
+                response = b"HTTP/1.1 405 Method Not Allowed\r\n\r\n"
 
         else:
             response = b"HTTP/1.1 404 Not Found\r\n\r\n"
 
         conn.sendall(response)
-        
+
     finally:
         conn.close()
 
+def parse_headers(data):
+    headers = {}
+    lines = data.split(b"\r\n")[1:]
+
+    for line in lines:
+        if b": " in line:
+            key, value = line.split(b": ", 1)
+            headers[key] = value
+
+    return headers
 
 def main():
     base_dir = None
-
     if len(sys.argv) == 3 and sys.argv[1] == "--directory":
         base_dir = sys.argv[2]
 
