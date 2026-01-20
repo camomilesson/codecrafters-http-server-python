@@ -93,10 +93,13 @@ def handle_client(conn, base_dir):
             else:
                 response = b"HTTP/1.1 404 Not Found\r\n\r\n"
 
+            if headers.get(b'Connection', b'') == b'close':
+                response = response.split(b"\r\n\r\n", 1)[0] + b"\r\nConnection: close\r\n\r\n" + response.split(b"\r\n\r\n", 1)[1]
+                conn.sendall(response)
+                break
+
             conn.sendall(response)
 
-            if headers.get(b'Connection', b'') == b'close':
-                break
 
     finally:
         conn.close()
