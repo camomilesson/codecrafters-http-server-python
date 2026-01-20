@@ -122,15 +122,12 @@ def main():
 
     while True:
         conn, _ = server_socket.accept()
-
         thread = threading.Thread(
             target=handle_client,
             args=(conn, base_dir),
             daemon=True,
         )
-
         thread.start()
-        conn.close()
 
 
 if __name__ == "__main__":
