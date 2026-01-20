@@ -43,7 +43,7 @@ def handle_client(conn, base_dir):
             filename = path[7:].decode()  # Skip '/files/'
             file_path = os.path.join(base_dir, filename)
 
-            if method != b'GET':
+            if method == b'GET':
                 try:
                     with open(file_path, 'rb') as f:
                         file_content = f.read()
@@ -71,6 +71,7 @@ def handle_client(conn, base_dir):
         else:
             response = b"HTTP/1.1 404 Not Found\r\n\r\n"
 
+        print(response)
         conn.sendall(response)
 
     finally:
