@@ -2,6 +2,7 @@ import socket  # noqa: F401
 import threading
 import sys
 import os
+import gzip
 
 def handle_client(conn, base_dir):
     try:
@@ -28,11 +29,13 @@ def handle_client(conn, base_dir):
                 encodings = [enc.strip() for enc in headers[b'Accept-Encoding'].split(b',')]
 
                 if b'gzip' in encodings:
+                    body = gzip.compress(content)
                     response = (
                         b"HTTP/1.1 200 OK\r\n"
                         b"Content-Type: text/plain\r\n"
                         b"Content-Encoding: gzip\r\n"
-                        b"\r\n"
+                        b"Content-Length: " + str(len(body)).encode() + b"\r\n\r\n"
+                        + body
                     )
                 else:
                     response = (
