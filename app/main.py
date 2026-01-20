@@ -32,13 +32,11 @@ def handle_client(conn, base_dir):
                         b"HTTP/1.1 200 OK\r\n"
                         b"Content-Type: text/plain\r\n"
                         b"Content-Encoding: gzip\r\n"
-                        b"Body omitted."
                     )
                 else:
                     response = (
                         b"HTTP/1.1 200 OK\r\n"
                         b"Content-Type: text/plain\r\n"
-                        b"Body omitted."
                     )
 
             else:
