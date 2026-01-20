@@ -12,6 +12,8 @@ def handle_client(conn, base_dir):
             if not data:
                 break
             
+            print(data)
+
             method = data.split(b" ")[0]
             request_line = data.split(b"\r\n", 1)[0]
             path = request_line.split(b" ")[1]
