@@ -93,7 +93,7 @@ def handle_client(conn, base_dir):
 
             conn.sendall(response)
 
-            if headers.get(b'Connection', b'').lower() == b'close':
+            if headers.get(b'Connection', b'') == b'close':
                 break
 
     finally:
