@@ -23,12 +23,31 @@ def handle_client(conn, base_dir):
 
         elif path.startswith(b'/echo'):
             content = path[6:]  # Skip '/echo/'
-            response = (
-                b"HTTP/1.1 200 OK\r\n"
-                b"Content-Type: text/plain\r\n"
-                b"Content-Length: " + str(len(content)).encode() + b"\r\n\r\n"
-                + content
-            )
+
+            if headers.get(b'Accept-Encoding', b'') != b'':
+                encodings = [enc.strip() for enc in headers[b'Accept-Encoding'].split(b',')]
+
+                if b'gzip' in encodings:
+                    response = (
+                        b"HTTP/1.1 200 OK\r\n"
+                        b"Content-Type: text/plain\r\n"
+                        b"Content-Encoding: gzip\r\n"
+                        b"Body omitted."
+                    )
+                else:
+                    response = (
+                        b"HTTP/1.1 200 OK\r\n"
+                        b"Content-Type: text/plain\r\n"
+                        b"Body omitted."
+                    )
+
+            else:
+                response = (
+                    b"HTTP/1.1 200 OK\r\n"
+                    b"Content-Type: text/plain\r\n"
+                    b"Content-Length: " + str(len(content)).encode() + b"\r\n\r\n"
+                    + content
+                )
 
         elif path == b'/user-agent':
             user_agent = headers.get(b"User-Agent", b"")
