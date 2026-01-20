@@ -99,6 +99,7 @@ def handle_client(conn, base_dir):
     finally:
         conn.close()
 
+
 def parse_headers(data):
     headers = {}
     lines = data.split(b"\r\n")[1:]
@@ -109,6 +110,7 @@ def parse_headers(data):
             headers[key] = value
 
     return headers
+
 
 def main():
     base_dir = None
