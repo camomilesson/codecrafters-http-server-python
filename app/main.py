@@ -9,9 +9,9 @@ def main():
 
     path = data.split(b'\r\n')[0].split(b' ')[1]
 
-    if path.split(b'/')[1] == b'echo':
-        string = data.split(b'\r\n')[0].split(b' ')[1].split(b'/')[-1]
-        response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(string)).encode() + b"\r\n\r\n" + string
+    if path == b'/user-agent':
+        user_agent = data.split(b'\r\n')[2].split(b': ')[1]
+        response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(user_agent)).encode() + b"\r\n\r\n" + user_agent
     elif path == b'/':
         response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 0\r\n\r\n"
     else:
