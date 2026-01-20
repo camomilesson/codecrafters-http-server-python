@@ -60,6 +60,7 @@ def handle_client(conn, base_dir):
             elif method == b'POST':
                 with open(file_path, 'wb') as f:
                     body = data.split(b"\r\n\r\n", 1)[1]
+                    print(body)
                     f.write(body)
                 
                 response = b'HTTP/1.1 201 Created\r\n\r\n'
